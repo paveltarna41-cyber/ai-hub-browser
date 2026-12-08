@@ -32,6 +32,10 @@ jobs:
           mkdir -p project
           unzip -o AI-Hub-Browser-1.0-source.zip -d project
 
+      - name: Fix Java compiler
+        run: |
+          sed -i 's/-source 8 -target 8 -bootclasspath/--release 8 -classpath/g' project/build.sh
+
       - name: Build APK
         run: |
           cd project
