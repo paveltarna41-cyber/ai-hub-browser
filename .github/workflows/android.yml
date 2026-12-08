@@ -1,0 +1,39 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          mkdir -p project
+          unzip -o AI-Hub-Browser-1.0-source.zip -d project
+
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+
+      - name: Build APK
+        run: |
+          cd project
+          bash build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AI-Hub-Browser-APK
+          path: project/build/AI-Hub-Browser-1.0.apk
+          if-no-files-found: error
